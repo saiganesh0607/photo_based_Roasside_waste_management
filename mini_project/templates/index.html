@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}RoadSafe — Roadside Waste Management System{% endblock %}
+{% block description %}Citizens can report roadside garbage, potholes, and open manholes with a photo and GPS location. Officers review and manage complaints.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────────── -->
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero-inner">
+    <span class="hero-tag">Municipal Civic-Tech Project</span>
+    <h1 id="hero-heading">
+      Report Roadside Waste.<br>
+      <span>Help Keep Our Roads Clean.</span>
+    </h1>
+    <p class="hero-desc">
+      Citizens can report roadside garbage, open manholes, and potholes by uploading
+      a photograph with GPS location. Municipal officers review each complaint,
+      assign field workers, and track progress until the issue is resolved.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('report') }}" class="btn btn-primary btn-lg" id="heroReportBtn">
+        📷 Report Waste
+      </a>
+      <a href="{{ url_for('track') }}" class="btn btn-outline btn-lg" id="heroTrackBtn">
+        Track Complaint
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Notice ────────────────────────────────────────────── -->
+<section class="notice-section" aria-label="Project notice">
+  <div class="notice-inner">
+    <span class="notice-icon" aria-hidden="true">ℹ️</span>
+    <p class="notice-text">
+      <strong>College Project Demo System.</strong>
+      This is a functional demonstration of the RoadSafe Roadside Waste Management System,
+      developed as a major project. Data submitted is stored locally for demonstration purposes only.
+    </p>
+  </div>
+</section>
+
+<!-- ── How It Works ──────────────────────────────────────── -->
+<section class="how-section" aria-labelledby="how-heading">
+  <h2 class="section-heading" id="how-heading">How It Works</h2>
+  <p class="section-sub">Three simple steps for citizens to report roadside waste.</p>
+
+  <div class="steps-grid">
+    <div class="step-item">
+      <div class="step-num" aria-hidden="true">1</div>
+      <div class="step-title">Report the Issue</div>
+      <p class="step-desc">
+        Photograph the roadside waste or pothole and fill in the report form.
+        Your GPS location is captured automatically.
+      </p>
+    </div>
+
+    <div class="step-item">
+      <div class="step-num" aria-hidden="true">2</div>
+      <div class="step-title">Officer Reviews</div>
+      <p class="step-desc">
+        A municipal officer verifies your complaint, assigns priority,
+        and dispatches a field worker to the location.
+      </p>
+    </div>
+
+    <div class="step-item">
+      <div class="step-num" aria-hidden="true">3</div>
+      <div class="step-title">Issue Resolved</div>
+      <p class="step-desc">
+        Track your complaint status from Reported to Cleaned.
+        You will know when the issue has been addressed.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── What Can You Report ────────────────────────────────── -->
+<section style="padding:2.5rem 1.5rem; background:var(--white); border-bottom:1px solid var(--border);">
+  <div style="max-width:860px; margin:0 auto;">
+    <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:1.25rem; color:var(--text-primary);">
+      What Can You Report?
+    </h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem;">
+
+      <div style="border:1px solid var(--border); border-radius:var(--radius-lg);
+                  padding:1.1rem; background:var(--bg-page);">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;" aria-hidden="true">🗑️</div>
+        <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem;">Garbage / Waste</div>
+        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+          Overflowing bins, dumped garbage, or litter blocking roads and footpaths.
+        </p>
+      </div>
+
+      <div style="border:1px solid var(--border); border-radius:var(--radius-lg);
+                  padding:1.1rem; background:var(--bg-page);">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;" aria-hidden="true">🕳️</div>
+        <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem;">Pothole</div>
+        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+          Damaged road surfaces and dangerous potholes that risk accidents.
+        </p>
+      </div>
+
+      <div style="border:1px solid var(--border); border-radius:var(--radius-lg);
+                  padding:1.1rem; background:var(--bg-page);">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;" aria-hidden="true">⚠️</div>
+        <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem;">Open Manhole</div>
+        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+          Uncovered manholes on roads or footpaths that are a hazard to pedestrians.
+        </p>
+      </div>
+
+      <div style="border:1px solid var(--border); border-radius:var(--radius-lg);
+                  padding:1.1rem; background:var(--bg-page);">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;" aria-hidden="true">📋</div>
+        <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem;">Other Issues</div>
+        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+          Any other roadside cleanliness or infrastructure issue not listed above.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

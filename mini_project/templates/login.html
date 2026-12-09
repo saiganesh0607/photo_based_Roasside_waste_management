@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Officer Login — RoadSafe{% endblock %}
+{% block description %}Officer login for the RoadSafe complaint management dashboard.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="login-header">
+      <div class="login-logo" aria-hidden="true">🛣️</div>
+      <h1>Officer Login</h1>
+      <p>Complaint Management Dashboard</p>
+    </div>
+
+    <div class="demo-cred-box" role="note">
+      <strong>Authorized Login Credentials</strong><br>
+      Username: <strong>officer</strong> &nbsp;|&nbsp; Password: <strong>demo123</strong>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input type="text" id="username" name="username"
+               class="form-control" placeholder="officer"
+               autocomplete="username" required
+               aria-required="true">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" name="password"
+               class="form-control" placeholder="••••••••"
+               autocomplete="current-password" required
+               aria-required="true">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;" id="loginBtn">
+        Log In
+      </button>
+
+    </form>
+
+    <div style="margin-top:1.25rem; text-align:center; font-size:0.8rem; color:var(--text-muted);">
+      <a href="{{ url_for('index') }}" style="color:var(--sky-blue);">← Back to citizen portal</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

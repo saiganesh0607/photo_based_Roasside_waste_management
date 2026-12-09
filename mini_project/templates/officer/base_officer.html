@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Officer Dashboard — RoadSafe{% endblock %}</title>
+  <meta name="description" content="RoadSafe officer complaint management dashboard.">
+  <meta name="robots" content="noindex">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/officer.css') }}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────── -->
+<nav class="navbar" role="navigation" aria-label="Officer navigation">
+  <div class="navbar-inner">
+    <a href="{{ url_for('index') }}" class="navbar-brand" aria-label="RoadSafe Home">
+      <span class="brand-icon" aria-hidden="true">🛣️</span>
+      RoadSafe
+    </a>
+    <ul class="navbar-links" id="navLinks" role="list" style="display:flex;">
+      <li><a href="{{ url_for('index') }}">Citizen Portal</a></li>
+      <li style="padding:0 0.5rem; color:rgba(255,255,255,0.4);">|</li>
+      <li>
+        <span style="color:rgba(255,255,255,0.7); font-size:0.8125rem; padding:0.4rem 0.5rem; display:block;">
+          👮 {{ session.get('officer_name', 'Officer') }}
+        </span>
+      </li>
+      <li>
+        <a href="{{ url_for('logout') }}" class="nav-btn" id="logoutBtn">Log Out</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Flash Messages ───────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div style="padding:0.75rem 1.5rem 0;">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" role="alert">
+          {% if category == 'success' %}✓{% elif category == 'error' %}✗{% else %}ℹ{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="officer-layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar" id="officerSidebar" aria-label="Officer navigation sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Dashboard</div>
+      <a href="{{ url_for('officer_dashboard') }}"
+         class="sidebar-link {% if request.endpoint == 'officer_dashboard' %}active{% endif %}">
+        <span class="sicon" aria-hidden="true">📊</span> Overview
+      </a>
+    </div>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Complaints</div>
+      <a href="{{ url_for('officer_complaints') }}"
+         class="sidebar-link {% if request.endpoint == 'officer_complaints' %}active{% endif %}">
+        <span class="sicon" aria-hidden="true">📋</span> All Complaints
+      </a>
+    </div>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <a href="{{ url_for('about') }}" class="sidebar-link">
+        <span class="sicon" aria-hidden="true">ℹ️</span> About Project
+      </a>
+      <a href="{{ url_for('logout') }}" class="sidebar-link">
+        <span class="sicon" aria-hidden="true">🚪</span> Log Out
+      </a>
+    </div>
+
+    <hr class="sidebar-divider">
+
+    <div style="padding:0.75rem 1.1rem;">
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.5;">
+        Demo System<br>
+        Data stored locally
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ─────────────────────────────────────── -->
+  <div class="officer-main" id="officerMain">
+    {% block officer_content %}{% endblock %}
+  </div>
+
+</div><!-- .officer-layout -->
+
+<!-- ── Toast Container ──────────────────────────────────── -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Leaflet + Scripts -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

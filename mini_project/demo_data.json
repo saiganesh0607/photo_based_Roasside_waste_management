@@ -1,0 +1,141 @@
+{
+  "complaints": [
+    {
+      "complaint_id": "RWM-2026-00001",
+      "citizen_name": "Anil Sharma",
+      "citizen_mobile": "9811122233",
+      "category": "Garbage",
+      "description": "Large pile of garbage dumped near the bus stop. Foul smell. Has been there for 3 days.",
+      "image_path": null,
+      "latitude": 17.3855,
+      "longitude": 78.4872,
+      "location_text": "Near Bus Stop, NH-44 Service Road, Zone A",
+      "status": "Assigned",
+      "priority": "High",
+      "assigned_worker": "Suresh Patel",
+      "assigned_worker_id": 1,
+      "ai_category": null,
+      "ai_note": null,
+      "officer_notes": "Location verified. Worker dispatched.",
+      "created_at": "2026-09-30 09:15:00",
+      "updated_at": "2026-10-01 11:00:00"
+    },
+    {
+      "complaint_id": "RWM-2026-00002",
+      "citizen_name": "Meena Verma",
+      "citizen_mobile": "9833344455",
+      "category": "Pothole",
+      "description": "Deep pothole on the left side of the road. Dangerous for two-wheelers.",
+      "image_path": null,
+      "latitude": 17.3902,
+      "longitude": 78.4905,
+      "location_text": "Market Street, opposite State Bank, Zone B",
+      "status": "Reported",
+      "priority": "High",
+      "assigned_worker": null,
+      "assigned_worker_id": null,
+      "ai_category": null,
+      "ai_note": null,
+      "officer_notes": null,
+      "created_at": "2026-10-01 10:30:00",
+      "updated_at": "2026-10-01 10:30:00"
+    },
+    {
+      "complaint_id": "RWM-2026-00003",
+      "citizen_name": "Rajesh Gupta",
+      "citizen_mobile": "9855566677",
+      "category": "Garbage",
+      "description": "Garbage overflowing from the bin. Bin has not been cleared for over a week.",
+      "image_path": null,
+      "latitude": 17.3805,
+      "longitude": 78.481,
+      "location_text": "Gandhi Nagar Road, near School Gate, Zone C",
+      "status": "Cleaned",
+      "priority": "Medium",
+      "assigned_worker": "Kavitha Devi",
+      "assigned_worker_id": 3,
+      "ai_category": null,
+      "ai_note": null,
+      "officer_notes": "Cleaned on 02-Oct.",
+      "created_at": "2026-09-28 08:00:00",
+      "updated_at": "2026-10-02 14:00:00"
+    },
+    {
+      "complaint_id": "RWM-2026-00004",
+      "citizen_name": "Sunita Patil",
+      "citizen_mobile": "9877788899",
+      "category": "Manhole",
+      "description": "Open manhole without a cover. Very dangerous. Located in the middle of the footpath.",
+      "image_path": null,
+      "latitude": 17.376,
+      "longitude": 78.4958,
+      "location_text": "Industrial Bypass, Sector 3 Entry, Zone D",
+      "status": "In Progress",
+      "priority": "High",
+      "assigned_worker": "Raju Bhatia",
+      "assigned_worker_id": 4,
+      "ai_category": null,
+      "ai_note": null,
+      "officer_notes": null,
+      "created_at": "2026-10-02 07:45:00",
+      "updated_at": "2026-10-02 13:00:00"
+    },
+    {
+      "complaint_id": "RWM-2026-00005",
+      "citizen_name": "Vikram Nair",
+      "citizen_mobile": "9899900011",
+      "category": "Garbage",
+      "description": "Construction debris dumped on the road. Blocking one lane of traffic.",
+      "image_path": null,
+      "latitude": 17.3875,
+      "longitude": 78.4875,
+      "location_text": "Old Bus Stand Road, Zone B",
+      "status": "Verified",
+      "priority": "Medium",
+      "assigned_worker": null,
+      "assigned_worker_id": null,
+      "ai_category": null,
+      "ai_note": null,
+      "officer_notes": "Verified by officer on site visit.",
+      "created_at": "2026-10-02 09:00:00",
+      "updated_at": "2026-10-02 12:00:00"
+    }
+  ],
+  "workers": [
+    {
+      "worker_id": 1,
+      "name": "Suresh Patel",
+      "mobile": "9000000001",
+      "assigned_area": "Zone A - Main Road",
+      "availability": "available"
+    },
+    {
+      "worker_id": 2,
+      "name": "Mohan Yadav",
+      "mobile": "9000000002",
+      "assigned_area": "Zone B - Market Area",
+      "availability": "available"
+    },
+    {
+      "worker_id": 3,
+      "name": "Kavitha Devi",
+      "mobile": "9000000003",
+      "assigned_area": "Zone C - Residential",
+      "availability": "busy"
+    },
+    {
+      "worker_id": 4,
+      "name": "Raju Bhatia",
+      "mobile": "9000000004",
+      "assigned_area": "Zone D - Industrial Area",
+      "availability": "available"
+    },
+    {
+      "worker_id": 5,
+      "name": "Sita Kumari",
+      "mobile": "9000000005",
+      "assigned_area": "Zone A - Main Road",
+      "availability": "off_duty"
+    }
+  ]
+}

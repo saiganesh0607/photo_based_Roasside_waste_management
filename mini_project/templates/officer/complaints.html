@@ -1,0 +1,152 @@
+{% extends "officer/base_officer.html" %}
+{% block title %}Complaints — Officer Dashboard — RoadSafe{% endblock %}
+
+{% block officer_content %}
+
+<div class="page-header" style="margin-bottom:1.25rem;">
+  <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1>Complaint Management</h1>
+      <p>All submitted complaints. Filter, search, and manage from here.</p>
+    </div>
+    <div style="font-size:0.8125rem; color:var(--text-muted); padding-top:0.25rem;">
+      Total: <strong style="color:var(--text-primary);">{{ complaints|length }}</strong> records
+    </div>
+  </div>
+</div>
+
+<!-- ── Table Controls ────────────────────────────────────── -->
+<div class="table-controls" id="tableControls">
+  <div class="search-box">
+    <span class="sicon" aria-hidden="true">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search ID, citizen, location..."
+           aria-label="Search complaints" autocomplete="off">
+  </div>
+
+  <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+    <option value="">All Statuses</option>
+    <option value="Reported">Reported</option>
+    <option value="Verified">Verified</option>
+    <option value="Assigned">Assigned</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Cleaned">Cleaned</option>
+    <option value="Closed">Closed</option>
+  </select>
+
+  <select class="filter-select" id="categoryFilter" aria-label="Filter by category">
+    <option value="">All Categories</option>
+    <option value="Garbage">Garbage</option>
+    <option value="Pothole">Pothole</option>
+    <option value="Manhole">Manhole</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <select class="filter-select" id="priorityFilter" aria-label="Filter by priority">
+    <option value="">All Priorities</option>
+    <option value="High">High</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+  </select>
+
+  <button class="btn btn-sm btn-outline" id="clearFilters" type="button">Clear</button>
+</div>
+
+<!-- ── Complaints Table ──────────────────────────────────── -->
+<div class="table-wrap">
+  <table class="data-table" id="complaintsTable" aria-label="Complaints management table">
+    <thead>
+      <tr>
+        <th class="sortable" data-col="id" aria-sort="none" tabindex="0">ID ↕</th>
+        <th>Location</th>
+        <th class="sortable" data-col="category" aria-sort="none" tabindex="0">Category ↕</th>
+        <th class="sortable" data-col="date" aria-sort="none" tabindex="0">Date ↕</th>
+        <th class="sortable" data-col="priority" aria-sort="none" tabindex="0">Priority ↕</th>
+        <th>Assigned Worker</th>
+        <th class="sortable" data-col="status" aria-sort="none" tabindex="0">Status ↕</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      {% if complaints %}
+        {% for c in complaints %}
+        <tr class="complaint-row"
+            data-id="{{ c.complaint_id }}"
+            data-status="{{ c.status }}"
+            data-category="{{ c.category }}"
+            data-priority="{{ c.priority }}"
+            data-name="{{ c.citizen_name }}"
+            data-location="{{ c.location_text or '' }}">
+          <td>
+            <span style="font-family:'Courier New',monospace; font-size:0.8rem; white-space:nowrap;">
+              {{ c.complaint_id }}
+            </span>
+          </td>
+          <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              title="{{ c.location_text or '' }}">
+            {{ c.location_text or '—' }}
+          </td>
+          <td>
+            <span class="badge badge-{{ c.category|lower }}">{{ c.category }}</span>
+          </td>
+          <td class="muted">{{ c.created_at[:10] if c.created_at else '—' }}</td>
+          <td>
+            <span class="badge badge-{{ c.priority|lower }}">{{ c.priority }}</span>
+          </td>
+          <td>
+            {% if c.assigned_worker %}
+              <span style="font-size:0.8125rem;">{{ c.assigned_worker }}</span>
+            {% else %}
+              <span class="muted" style="font-size:0.8125rem;">Not assigned</span>
+            {% endif %}
+          </td>
+          <td>
+            {% set sclass = c.status|lower|replace(' ','') %}
+            {% if sclass == 'inprogress' %}{% set sclass = 'inprogress' %}{% endif %}
+            <span class="badge badge-{{ sclass }}">{{ c.status }}</span>
+          </td>
+          <td>
+            <a href="{{ url_for('officer_complaint_detail', complaint_id=c.complaint_id) }}"
+               class="btn btn-sm btn-primary"
+               aria-label="View and manage complaint {{ c.complaint_id }}">
+              View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="8">
+            <div class="table-empty" role="status">No complaints found.</div>
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <!-- No Results (shown when filter returns nothing) -->
+  <div id="noResults" style="display:none;">
+    <div class="table-empty" role="status" aria-live="polite">
+      No complaints match the current filter. <button class="btn btn-sm btn-outline" id="clearFilters2" type="button" style="margin-left:0.5rem;">Clear filters</button>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="paginationBar" aria-label="Table pagination">
+    <span id="paginationInfo">Showing all results</span>
+    <div class="pagination-btns" id="paginationBtns"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+  // Pre-fill filter from URL params
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('status')) {
+    document.getElementById('statusFilter').value = params.get('status');
+    applyFilters();
+  }
+</script>
+{% endblock %}

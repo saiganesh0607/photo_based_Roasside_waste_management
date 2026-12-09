@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Track Complaint — RoadSafe{% endblock %}
+{% block description %}Track the status of your submitted roadside waste complaint using your reference ID.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="track-layout">
+
+  <div class="page-header">
+    <h1>Track Your Complaint</h1>
+    <p>Enter your complaint reference ID to check the current status.</p>
+  </div>
+
+  <!-- ── Search Card ─────────────────────────────────────── -->
+  <div class="track-search-card">
+    <form id="trackForm" novalidate>
+      <div class="track-search-row">
+        <div class="form-group">
+          <label class="form-label" for="trackId">Complaint Reference ID</label>
+          <input type="text" id="trackId" class="form-control"
+                 placeholder="e.g. RWM-2026-00001"
+                 maxlength="20" autocomplete="off"
+                 aria-label="Enter your complaint reference ID"
+                 style="font-family:'Courier New',monospace; letter-spacing:0.05em;">
+          <div class="form-error" id="trackError" role="alert"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="trackBtn"
+                style="align-self:flex-end; margin-bottom:1.25rem;">
+          Track
+        </button>
+      </div>
+    </form>
+
+    <div class="demo-notice" role="note">
+      ℹ️ Try the demo ID: <strong style="font-family:monospace;">RWM-2026-00001</strong>
+      (sample data loaded in the demo system)
+    </div>
+  </div>
+
+  <!-- ── Loading State ───────────────────────────────────── -->
+  <div class="state-loading" id="trackLoading" style="display:none;" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    Loading complaint details...
+  </div>
+
+  <!-- ── Not Found State ─────────────────────────────────── -->
+  <div class="state-empty" id="trackNotFound" style="display:none;" aria-live="polite">
+    <div style="font-size:2rem; margin-bottom:0.75rem;" aria-hidden="true">🔍</div>
+    <p><strong>No complaint found for this ID.</strong></p>
+    <p>Please check the reference ID and try again. Reference IDs look like <code>RWM-2026-00001</code>.</p>
+  </div>
+
+  <!-- ── Complaint Detail ─────────────────────────────────── -->
+  <div id="complaintResult" style="display:none;" aria-live="polite">
+
+    <div class="complaint-detail-card">
+
+      <!-- Header -->
+      <div class="detail-header">
+        <div>
+          <div class="detail-label" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.2rem;">Complaint ID</div>
+          <div class="complaint-id" id="displayComplaintId">—</div>
+        </div>
+        <span class="badge" id="displayStatusBadge">—</span>
+      </div>
+
+      <!-- Basic Info Grid -->
+      <div class="detail-grid">
+        <div class="detail-block">
+          <div class="detail-label">Category</div>
+          <div class="detail-value" id="displayCategory">—</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Submitted On</div>
+          <div class="detail-value" id="displayDate">—</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Location</div>
+          <div class="detail-value" id="displayLocation">—</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Assigned Worker</div>
+          <div class="detail-value" id="displayWorker">—</div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="detail-full" id="descBlock" style="display:none;">
+        <div class="detail-label">Description</div>
+        <div class="detail-value" id="displayDescription" style="line-height:1.6;"></div>
+      </div>
+
+      <!-- Map -->
+      <div class="detail-full">
+        <div class="detail-label" style="margin-bottom:0.5rem;">Location on Map</div>
+        <div class="map-container">
+          <div id="trackMap" style="height:240px;" aria-label="Map showing complaint location"></div>
+        </div>
+      </div>
+
+      <!-- Status Timeline -->
+      <div class="detail-full" style="border-bottom:none;">
+        <div class="detail-label" style="margin-bottom:0.85rem;">Status Timeline</div>
+        <div class="timeline" id="statusTimeline" aria-label="Complaint status timeline">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+    </div><!-- .complaint-detail-card -->
+
+    <!-- Actions -->
+    <div style="margin-top:1rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <a href="{{ url_for('report') }}" class="btn btn-outline">Submit Another Complaint</a>
+      <button type="button" class="btn btn-outline-blue" id="trackAnotherBtn">
+        Track a Different Complaint
+      </button>
+    </div>
+
+  </div><!-- #complaintResult -->
+
+</div><!-- .track-layout -->
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>
+{% endblock %}

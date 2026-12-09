@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Report Waste — RoadSafe{% endblock %}
+{% block description %}Report roadside garbage, potholes, or open manholes with a photo and GPS location.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="report-layout">
+
+  <!-- ── Report Form ───────────────────────────────────── -->
+  <div>
+    <div class="report-form-card">
+      <div class="report-form-header">
+        <h1>Submit a Complaint</h1>
+        <p>All fields marked <span style="color:var(--sky-blue-dark);">*</span> are required.</p>
+      </div>
+
+      <!-- Success Screen (shown after submission) -->
+      <div class="success-screen" id="successScreen" aria-live="polite">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <h2>Complaint Submitted Successfully</h2>
+        <p>Your complaint has been recorded. Use the reference ID below to track its status.</p>
+        <div class="complaint-ref" id="complaintRef">—</div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1.5rem;">
+          Note: This is a demo system. Data is stored locally for presentation purposes.
+        </p>
+        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+          <a href="{{ url_for('track') }}" class="btn btn-primary">Track This Complaint</a>
+          <button class="btn btn-outline" id="submitAnotherBtn" type="button">Submit Another</button>
+        </div>
+      </div>
+
+      <!-- The actual form -->
+      <div id="reportFormWrap" class="report-form-body">
+        <div class="demo-notice" role="note">
+          ℹ️ <span>Demo system — submitted data is stored locally and not sent to a live server.</span>
+        </div>
+
+        <form id="reportForm" novalidate>
+
+          <!-- Citizen Info -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="citizenName">
+                Full Name <span class="required" aria-hidden="true">*</span>
+              </label>
+              <input type="text" id="citizenName" name="citizen_name"
+                     class="form-control" placeholder="e.g. Ramesh Kumar"
+                     autocomplete="name" maxlength="100" required
+                     aria-required="true">
+              <div class="form-error" id="errName" role="alert"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="citizenMobile">
+                Mobile Number <span class="required" aria-hidden="true">*</span>
+              </label>
+              <input type="tel" id="citizenMobile" name="citizen_mobile"
+                     class="form-control" placeholder="10-digit mobile number"
+                     autocomplete="tel" maxlength="10" required
+                     aria-required="true" pattern="[0-9]{10}">
+              <div class="form-error" id="errMobile" role="alert"></div>
+            </div>
+          </div>
+
+          <!-- Category & Priority -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="wasteCategory">
+                Issue Category <span class="required" aria-hidden="true">*</span>
+              </label>
+              <select id="wasteCategory" name="category" class="form-control" required
+                      aria-required="true">
+                <option value="">— Select category —</option>
+                <option value="Garbage">🗑️  Garbage / Waste</option>
+                <option value="Pothole">🕳️  Pothole</option>
+                <option value="Manhole">⚠️  Open Manhole</option>
+                <option value="Other">📋  Other</option>
+              </select>
+              <div class="form-error" id="errCategory" role="alert"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="priority">Priority</label>
+              <select id="priority" name="priority" class="form-control">
+                <option value="Medium">Medium</option>
+                <option value="High">High — immediate attention needed</option>
+                <option value="Low">Low — not urgent</option>
+              </select>
+              <div class="form-hint">Officers may adjust priority after review.</div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label class="form-label" for="description">Description</label>
+            <textarea id="description" name="description" class="form-control"
+                      placeholder="Briefly describe the issue. e.g. Large pile of garbage near bus stop, has been there for 3 days."
+                      rows="3" maxlength="500"></textarea>
+            <div class="form-hint">Optional but helps officers assess the complaint faster.</div>
+          </div>
+
+          <!-- Photo Upload -->
+          <div class="form-group">
+            <label class="form-label" for="imageInput">
+              Photograph <span class="required" aria-hidden="true">*</span>
+            </label>
+            <div class="file-upload-area" id="uploadArea" role="button"
+                 tabindex="0" aria-label="Upload photograph of the issue">
+              <input type="file" id="imageInput" name="image"
+                     accept=".jpg,.jpeg,.png,.webp" aria-label="Upload complaint photograph">
+              <div class="upload-icon" aria-hidden="true">📷</div>
+              <div class="upload-text">Click to upload or drag and drop a photo</div>
+              <div class="upload-hint">JPG, PNG or WEBP — maximum 5 MB</div>
+            </div>
+            <div class="file-preview" id="filePreview">
+              <img id="previewImg" src="" alt="Preview of uploaded complaint photograph">
+              <button type="button" class="preview-remove" id="removeImg"
+                      aria-label="Remove uploaded image">✕</button>
+            </div>
+            <div class="form-error" id="errImage" role="alert"></div>
+          </div>
+
+          <!-- GPS Location -->
+          <div class="form-group">
+            <label class="form-label">
+              GPS Location <span class="required" aria-hidden="true">*</span>
+            </label>
+            <div class="location-row">
+              <div class="location-coords">
+                <div class="coords-display" id="coordsDisplay" aria-live="polite">
+                  Location not captured yet
+                </div>
+                <input type="hidden" id="latInput" name="latitude">
+                <input type="hidden" id="lngInput" name="longitude">
+                <input type="hidden" id="locationText" name="location_text">
+              </div>
+              <button type="button" class="btn btn-outline-blue" id="captureGpsBtn"
+                      aria-label="Capture current GPS location">
+                📍 Capture Current Location
+              </button>
+            </div>
+            <div class="form-error" id="errLocation" role="alert"></div>
+            <div class="form-hint" id="gpsHint">
+              Click the button above to capture your current GPS coordinates.
+              Location sharing must be enabled in your browser.
+            </div>
+          </div>
+
+          <!-- Leaflet Map -->
+          <div class="form-group">
+            <label class="form-label" for="reportMap">Location on Map</label>
+            <div class="map-container">
+              <div id="reportMap" style="height:260px;" aria-label="Map showing your current location"></div>
+            </div>
+            <div class="form-hint">The pin will appear here after you capture your GPS location.</div>
+          </div>
+
+          <!-- Location Note -->
+          <div class="form-group">
+            <label class="form-label" for="locationNote">Nearest Landmark or Address</label>
+            <input type="text" id="locationNote" class="form-control"
+                   placeholder="e.g. Near Main Market, opposite State Bank, Gandhi Road"
+                   maxlength="300" aria-describedby="locationNoteHint">
+            <div class="form-hint" id="locationNoteHint">
+              Helps officers identify the exact location quickly.
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding-top:0.5rem;">
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+              Submit Complaint
+            </button>
+            <button type="reset" class="btn btn-outline" id="resetBtn">Clear Form</button>
+          </div>
+
+          <div id="submitError" class="alert alert-error" style="display:none; margin-top:1rem;"
+               role="alert" aria-live="assertive">
+          </div>
+
+        </form>
+      </div><!-- #reportFormWrap -->
+    </div><!-- .report-form-card -->
+  </div>
+
+  <!-- ── Sidebar ────────────────────────────────────────── -->
+  <aside class="report-sidebar" aria-label="Submission guidelines">
+    <div class="info-card">
+      <h3>Before You Submit</h3>
+      <ul class="info-list">
+        <li>Take a clear photograph of the issue from a safe distance.</li>
+        <li>Enable location access in your browser when prompted.</li>
+        <li>Mention the nearest landmark so officers can find the spot easily.</li>
+        <li>Select the correct category for faster resolution.</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>Accepted Issue Types</h3>
+      <ul class="info-list">
+        <li><strong>Garbage</strong> — dumped waste, overflowing bins</li>
+        <li><strong>Pothole</strong> — road surface damage</li>
+        <li><strong>Manhole</strong> — open or missing covers</li>
+        <li><strong>Other</strong> — any other road issue</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>After Submission</h3>
+      <ul class="info-list">
+        <li>You will receive a reference ID.</li>
+        <li>Use it on the Track Complaint page to follow the status.</li>
+        <li>Officers may contact you on your mobile if needed.</li>
+      </ul>
+    </div>
+
+    <div class="info-card" style="border-left:3px solid var(--sky-blue);">
+      <h3>AI Analysis</h3>
+      <p style="font-size:0.8125rem; color:var(--text-secondary); line-height:1.6;">
+        Uploaded photographs may be analyzed by an AI module (Python + YOLO)
+        to suggest a category. This feature is in the integration phase.
+        No AI result will be shown until the model is connected.
+      </p>
+    </div>
+  </aside>
+
+</div><!-- .report-layout -->
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

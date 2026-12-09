@@ -1,0 +1,141 @@
+{% extends "officer/base_officer.html" %}
+{% block title %}Overview — Officer Dashboard — RoadSafe{% endblock %}
+
+{% block officer_content %}
+
+<div class="page-header">
+  <h1>Dashboard Overview</h1>
+  <p>Summary of all complaints in the system. Data reflects actual submitted records.</p>
+</div>
+
+<div class="demo-notice" role="note">
+  ℹ️ Demo system — statistics below reflect actual demo data, not fake numbers.
+</div>
+
+<!-- ── Stats Grid ────────────────────────────────────────── -->
+<div class="stats-grid" aria-label="Complaint statistics">
+
+  <div class="stat-card neutral" aria-label="Total complaints: {{ stats.total }}">
+    <div class="stat-label">Total Complaints</div>
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-note">All time</div>
+  </div>
+
+  <div class="stat-card neutral" aria-label="Pending complaints: {{ stats.pending }}">
+    <div class="stat-label">Pending Review</div>
+    <div class="stat-value">{{ stats.pending }}</div>
+    <div class="stat-note">Reported + Verified</div>
+  </div>
+
+  <div class="stat-card blue" aria-label="Assigned: {{ stats.assigned }}">
+    <div class="stat-label">Assigned</div>
+    <div class="stat-value">{{ stats.assigned }}</div>
+    <div class="stat-note">Worker dispatched</div>
+  </div>
+
+  <div class="stat-card blue" aria-label="In Progress: {{ stats.in_progress }}">
+    <div class="stat-label">In Progress</div>
+    <div class="stat-value">{{ stats.in_progress }}</div>
+    <div class="stat-note">Work ongoing</div>
+  </div>
+
+  <div class="stat-card green" aria-label="Cleaned: {{ stats.cleaned }}">
+    <div class="stat-label">Cleaned</div>
+    <div class="stat-value">{{ stats.cleaned }}</div>
+    <div class="stat-note">Area cleared</div>
+  </div>
+
+  <div class="stat-card green" aria-label="Closed: {{ stats.closed }}">
+    <div class="stat-label">Closed</div>
+    <div class="stat-value">{{ stats.closed }}</div>
+    <div class="stat-note">Fully resolved</div>
+  </div>
+
+</div><!-- .stats-grid -->
+
+<!-- ── Recent Complaints ─────────────────────────────────── -->
+<div style="margin-top:1.75rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.85rem;">
+    <h2 style="font-size:0.9375rem; font-weight:600; color:var(--text-primary);">Recent Complaints</h2>
+    <a href="{{ url_for('officer_complaints') }}" class="btn btn-sm btn-outline-blue">
+      View All →
+    </a>
+  </div>
+
+  <div class="table-wrap">
+    {% if recent %}
+    <table class="data-table" aria-label="Recent complaints">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Location</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in recent %}
+        <tr>
+          <td>
+            <span style="font-family:'Courier New',monospace; font-size:0.8rem;">
+              {{ c.complaint_id }}
+            </span>
+          </td>
+          <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            {{ c.location_text or '—' }}
+          </td>
+          <td>
+            <span class="badge badge-{{ c.category|lower }}">{{ c.category }}</span>
+          </td>
+          <td>
+            <span class="badge badge-{{ c.priority|lower }}">{{ c.priority }}</span>
+          </td>
+          <td>
+            {% set status_class = c.status|lower|replace(' ','') %}
+            {% if status_class == 'inprogress' %}{% set status_class = 'inprogress' %}{% endif %}
+            <span class="badge badge-{{ status_class }}">{{ c.status }}</span>
+          </td>
+          <td class="muted">{{ c.created_at[:10] if c.created_at else '—' }}</td>
+          <td>
+            <a href="{{ url_for('officer_complaint_detail', complaint_id=c.complaint_id) }}"
+               class="btn btn-sm btn-outline" aria-label="View complaint {{ c.complaint_id }}">
+              View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="table-empty" role="status">
+      No complaints found.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Quick Actions ─────────────────────────────────────── -->
+<div style="margin-top:1.75rem;">
+  <h2 style="font-size:0.9375rem; font-weight:600; margin-bottom:0.85rem; color:var(--text-primary);">
+    Quick Actions
+  </h2>
+  <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+    <a href="{{ url_for('officer_complaints') }}?status=Reported"
+       class="btn btn-outline" id="btnPending">
+      View Pending Complaints
+    </a>
+    <a href="{{ url_for('officer_complaints') }}?status=Assigned"
+       class="btn btn-outline-blue" id="btnAssigned">
+      View Assigned Complaints
+    </a>
+    <a href="{{ url_for('officer_complaints') }}?status=Cleaned"
+       class="btn btn-outline" id="btnCleaned">
+      View Cleaned
+    </a>
+  </div>
+</div>
+
+{% endblock %}

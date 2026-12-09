@@ -1,0 +1,361 @@
+{% extends "officer/base_officer.html" %}
+{% block title %}{{ complaint.complaint_id }} — RoadSafe{% endblock %}
+
+{% block officer_content %}
+
+<!-- Breadcrumb -->
+<div class="breadcrumb" aria-label="Breadcrumb navigation">
+  <a href="{{ url_for('officer_dashboard') }}">Dashboard</a>
+  <span class="sep" aria-hidden="true">›</span>
+  <a href="{{ url_for('officer_complaints') }}">All Complaints</a>
+  <span class="sep" aria-hidden="true">›</span>
+  <span aria-current="page" style="font-family:'Courier New',monospace;">{{ complaint.complaint_id }}</span>
+</div>
+
+<div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+  <div>
+    <h1 style="font-size:1.2rem; font-weight:700; margin-bottom:0.25rem;">
+      Complaint: <span style="font-family:'Courier New',monospace;">{{ complaint.complaint_id }}</span>
+    </h1>
+    <p style="font-size:0.875rem; color:var(--text-secondary);">
+      Submitted {{ complaint.created_at[:16] if complaint.created_at else '—' }} &nbsp;|&nbsp;
+      Last updated {{ complaint.updated_at[:16] if complaint.updated_at else '—' }}
+    </p>
+  </div>
+  <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+    {% set sclass = complaint.status|lower|replace(' ','') %}
+    <span class="badge badge-{{ sclass }}" style="font-size:0.875rem; padding:0.3rem 0.85rem;">
+      {{ complaint.status }}
+    </span>
+    <span class="badge badge-{{ complaint.priority|lower }}">{{ complaint.priority }} Priority</span>
+  </div>
+</div>
+
+<div class="detail-layout">
+
+  <!-- ── Left: Complaint Info ─────────────────────────── -->
+  <div class="detail-main">
+
+    <!-- Citizen Info -->
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">
+        <h2 class="card-title">Citizen Information</h2>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="item-label">Name</div>
+          <div class="item-value">{{ complaint.citizen_name }}</div>
+        </div>
+        <div class="info-item">
+          <div class="item-label">Mobile</div>
+          <div class="item-value">{{ complaint.citizen_mobile }}</div>
+        </div>
+        <div class="info-item">
+          <div class="item-label">Category</div>
+          <div class="item-value">
+            <span class="badge badge-{{ complaint.category|lower }}">{{ complaint.category }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="item-label">Date Submitted</div>
+          <div class="item-value">{{ complaint.created_at[:16] if complaint.created_at else '—' }}</div>
+        </div>
+        <div class="info-item" style="grid-column:1/-1;">
+          <div class="item-label">Location</div>
+          <div class="item-value">{{ complaint.location_text or '—' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="item-label">Latitude</div>
+          <div class="item-value" style="font-family:monospace; font-size:0.85rem;">
+            {{ complaint.latitude or '—' }}
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="item-label">Longitude</div>
+          <div class="item-value" style="font-family:monospace; font-size:0.85rem;">
+            {{ complaint.longitude or '—' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    {% if complaint.description %}
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">
+        <h2 class="card-title">Description</h2>
+      </div>
+      <div class="card-body">
+        <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.7;">
+          {{ complaint.description }}
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Photograph -->
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">
+        <h2 class="card-title">Uploaded Photograph</h2>
+      </div>
+      <div class="card-body" style="padding:0;">
+        {% if complaint.image_path %}
+          <div class="photo-block">
+            <img src="{{ url_for('static', filename=complaint.image_path) }}"
+                 alt="Photograph uploaded for complaint {{ complaint.complaint_id }}">
+          </div>
+        {% else %}
+          <div class="photo-placeholder">
+            <div class="icon" aria-hidden="true">📷</div>
+            No photograph was uploaded for this complaint.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">
+        <h2 class="card-title">Location on Map</h2>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <div id="detailMap" style="height:300px;"
+             aria-label="Map showing complaint location"
+             data-lat="{{ complaint.latitude or '' }}"
+             data-lng="{{ complaint.longitude or '' }}"
+             data-title="{{ complaint.complaint_id }}"></div>
+      </div>
+    </div>
+
+    <!-- AI Module Panel -->
+    <div class="ai-panel">
+      <div class="ai-panel-header">
+        <span aria-hidden="true">🤖</span>
+        <h3>AI Severity Classification</h3>
+        {% if complaint.ai_category %}
+          <span class="badge badge-verified" style="margin-left:auto;">✓ Analysis Complete</span>
+        {% else %}
+          <span class="ai-not-connected" style="margin-left:auto;">● No Image Uploaded</span>
+        {% endif %}
+      </div>
+
+      <div class="ai-panel-body" style="font-size:0.875rem; color:var(--text-secondary); line-height:1.7;">
+
+        {% if complaint.ai_category %}
+
+          <!-- Row 1: Detected Category + Confidence -->
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.9rem; align-items:center;">
+            <div>
+              <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.2rem;">Detected Category</div>
+              <span class="badge badge-{{ complaint.ai_category|lower }}" style="font-size:0.85rem; padding:0.3rem 0.9rem;">
+                {{ complaint.ai_category }}
+              </span>
+            </div>
+            {% if complaint.ai_confidence %}
+            <div>
+              <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.2rem;">Confidence</div>
+              <span style="font-size:1rem; font-weight:700; color:var(--sky-blue-dark);">{{ complaint.ai_confidence }}</span>
+            </div>
+            {% endif %}
+            {% if complaint.ai_priority %}
+            <div>
+              <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.2rem;">AI Suggested Priority</div>
+              <span class="badge badge-{{ complaint.ai_priority|lower }}">{{ complaint.ai_priority }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Row 2: Severity Score Bar -->
+          {% if complaint.ai_severity %}
+          {% set sev = complaint.ai_severity %}
+          {% set sev_color = '#e53e3e' if sev >= 8 else ('#e57c00' if sev >= 5 else '#38a169') %}
+          <div style="margin-bottom:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+              <span style="font-size:0.78rem; font-weight:600; color:var(--text-primary);">Severity Score</span>
+              <span style="font-size:1.1rem; font-weight:800; color:{{ sev_color }};">{{ sev }}<span style="font-size:0.75rem; font-weight:500; color:var(--text-muted);">/10</span></span>
+            </div>
+            <div style="background:var(--border); border-radius:999px; height:10px; overflow:hidden;" aria-label="Severity score {{ sev }} out of 10">
+              <div style="width:{{ sev * 10 }}%; height:100%; background:{{ sev_color }}; border-radius:999px; transition:width 0.4s;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text-muted); margin-top:0.2rem;">
+              <span>Low</span><span>Medium</span><span>High</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Row 3: CV Feature Breakdown (collapsible) -->
+          {% if complaint.ai_features %}
+          <details style="margin-bottom:0.75rem;">
+            <summary style="cursor:pointer; font-size:0.78rem; font-weight:600; color:var(--sky-blue-dark); user-select:none;">
+              🔬 View Raw Feature Values
+            </summary>
+            <div style="margin-top:0.6rem; display:grid; grid-template-columns:1fr 1fr; gap:0.3rem 1rem; font-size:0.76rem; color:var(--text-muted);">
+              {% for key, val in complaint.ai_features.items() %}
+              <div>
+                <span style="color:var(--text-secondary);">{{ key.replace('_',' ').title() }}:</span>
+                <strong style="color:var(--text-primary);">{{ val }}</strong>
+              </div>
+              {% endfor %}
+            </div>
+          </details>
+          {% endif %}
+
+          <!-- Row 4: Note / Rationale -->
+          {% if complaint.ai_note %}
+          <div style="background:var(--bg-section); border-left:3px solid var(--sky-blue); border-radius:0 var(--radius-sm) var(--radius-sm) 0; padding:0.6rem 0.75rem; font-size:0.78rem; color:var(--text-muted); line-height:1.5; margin-top:0.25rem;">
+            {{ complaint.ai_note }}
+          </div>
+          {% endif %}
+
+          <p style="font-size:0.72rem; color:var(--text-muted); margin-top:0.75rem;">
+            ⓘ AI analysis uses Computer Vision (HSV colour, edge density, texture analysis).
+            Officers should review the photo and may override the suggested priority above.
+          </p>
+
+        {% else %}
+          <!-- No image was uploaded with this complaint -->
+          <p style="color:var(--text-muted);">
+            No photograph was uploaded with this complaint, so AI analysis could not be performed.
+            Ask the citizen to resubmit with a photo, or upload one manually.
+          </p>
+        {% endif %}
+
+      </div><!-- .ai-panel-body -->
+    </div><!-- .ai-panel -->
+
+  </div><!-- .detail-main -->
+
+  <!-- ── Right: Assign & Update Panel ──────────────────── -->
+  <aside aria-label="Complaint management actions">
+
+    <!-- Update form -->
+    <form method="POST"
+          action="{{ url_for('officer_update_complaint', complaint_id=complaint.complaint_id) }}"
+          id="updateForm">
+
+      <!-- Assign Worker -->
+      <div class="assign-panel">
+        <div class="assign-panel-header">
+          <h3>Assign Worker</h3>
+        </div>
+        <div class="assign-panel-body">
+          {% if complaint.assigned_worker %}
+            <div style="margin-bottom:0.75rem; padding:0.6rem 0.85rem; background:var(--green-light);
+                        border:1px solid var(--green-mid); border-radius:var(--radius-md); font-size:0.875rem; color:var(--green-dark);">
+              ✓ Currently assigned to <strong>{{ complaint.assigned_worker }}</strong>
+            </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label class="form-label" for="workerSelect">
+              {% if complaint.assigned_worker %}Reassign Worker{% else %}Select Worker{% endif %}
+            </label>
+            <select name="worker_id" id="workerSelect" class="form-control">
+              <option value="">— Select a worker —</option>
+              {% for w in workers %}
+              <option value="{{ w.worker_id }}"
+                {% if complaint.assigned_worker_id == w.worker_id %}selected{% endif %}>
+                {{ w.name }} — {{ w.assigned_area }}
+                ({{ w.availability }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Update -->
+      <div class="status-update-form" style="margin-bottom:1.25rem;">
+        <div class="status-form-header">
+          <h3>Update Status</h3>
+        </div>
+        <div class="status-form-body">
+          <div class="form-group">
+            <label class="form-label" for="statusSelect">Status</label>
+            <select name="status" id="statusSelect" class="form-control">
+              {% for s in ['Reported','Verified','Assigned','In Progress','Cleaned','Closed'] %}
+              <option value="{{ s }}" {% if complaint.status == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prioritySelect">Priority</label>
+            <select name="priority" id="prioritySelect" class="form-control">
+              {% for p in ['High','Medium','Low'] %}
+              <option value="{{ p }}" {% if complaint.priority == p %}selected{% endif %}>{{ p }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="officerNotes">Officer Notes</label>
+            <textarea name="officer_notes" id="officerNotes" class="form-control"
+                      rows="3" placeholder="Add any notes about this complaint..."
+                      maxlength="500">{{ complaint.officer_notes or '' }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="updateBtn">
+            Save Changes
+          </button>
+
+        </div>
+      </div>
+
+    </form><!-- #updateForm -->
+
+    <!-- Current Assignment Summary -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" style="font-size:0.875rem;">Assignment Summary</h3>
+      </div>
+      <div class="card-body" style="font-size:0.875rem; color:var(--text-secondary);">
+        <p style="margin-bottom:0.4rem;">
+          <strong>Status:</strong> {{ complaint.status }}
+        </p>
+        <p style="margin-bottom:0.4rem;">
+          <strong>Worker:</strong>
+          {{ complaint.assigned_worker or 'Not assigned' }}
+        </p>
+        <p>
+          <strong>Last updated:</strong>
+          {{ complaint.updated_at[:16] if complaint.updated_at else '—' }}
+        </p>
+        {% if complaint.officer_notes %}
+        <p style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
+          <strong>Notes:</strong><br>
+          <span style="font-size:0.8125rem; line-height:1.6;">{{ complaint.officer_notes }}</span>
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+  </aside>
+
+</div><!-- .detail-layout -->
+
+<!-- ── Confirm Modal ─────────────────────────────────────── -->
+<div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true"
+     aria-labelledby="confirmModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="confirmModalTitle">Confirm Update</span>
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.9rem; color:var(--text-secondary);" id="confirmMessage">
+        Are you sure you want to save these changes to the complaint?
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="cancelUpdate">Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirmUpdate">Yes, Save Changes</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/complaint-detail.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}About — RoadSafe{% endblock %}
+{% block description %}About the RoadSafe Roadside Waste Management System — a 4-member college major project.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/citizen.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="about-layout">
+
+  <div class="page-header">
+    <h1>About RoadSafe</h1>
+    <p>Roadside Waste Management System — Major Project Documentation</p>
+  </div>
+
+  <div class="about-section">
+    <h2>Project Overview</h2>
+    <p>
+      RoadSafe is a web-based civic-tech application designed to bridge the gap between
+      citizens and municipal authorities in managing roadside cleanliness. Citizens can
+      report garbage, potholes, and open manholes using a photograph and GPS location.
+      Municipal officers review each complaint, assign field workers, and track resolution
+      status through a dedicated officer dashboard.
+    </p>
+    <br>
+    <p>
+      This system was developed as a college major project by a team of four students,
+      each responsible for a specific technical module. The system is built on a
+      <strong>Python Flask backend</strong>, <strong>MySQL database</strong>, and
+      <strong>HTML/CSS/JavaScript frontend</strong> with <strong>Leaflet.js</strong>
+      for interactive mapping.
+    </p>
+  </div>
+
+  <div class="about-section">
+    <h2>Development Team</h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-role-badge">Frontend &amp; UI</div>
+        <div class="team-name">Team Member 1</div>
+        <div class="team-tech">HTML · CSS · JavaScript · Leaflet.js · Geolocation API</div>
+      </div>
+      <div class="team-card">
+        <div class="team-role-badge">Backend</div>
+        <div class="team-name">Team Member 2</div>
+        <div class="team-tech">Python · Flask · REST API · File Upload · Validation</div>
+      </div>
+      <div class="team-card">
+        <div class="team-role-badge">Database &amp; Dashboard</div>
+        <div class="team-name">Team Member 3</div>
+        <div class="team-tech">MySQL · SQL · Officer Dashboard · Complaint Management</div>
+      </div>
+      <div class="team-card">
+        <div class="team-role-badge">AI Integration</div>
+        <div class="team-name">Team Member 4</div>
+        <div class="team-tech">Python · OpenCV · YOLO · Image Classification</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-section">
+    <h2>System Architecture</h2>
+    <div class="arch-diagram" aria-label="System architecture diagram">
+      <div class="arch-row">
+        <div class="arch-box blue">🧑 Citizen</div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box blue">HTML / CSS / JavaScript</div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box blue">Leaflet.js + Geolocation API</div>
+      </div>
+      <div style="text-align:center; color:var(--text-muted); font-size:1.25rem; margin:0.4rem 0;">↓</div>
+      <div class="arch-row">
+        <div class="arch-box">Flask REST API</div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box">MySQL Database</div>
+      </div>
+      <div style="text-align:center; color:var(--text-muted); font-size:1.25rem; margin:0.4rem 0;">↓</div>
+      <div class="arch-row">
+        <div class="arch-box blue">👮 Officer Dashboard</div>
+        <span class="arch-arrow">+</span>
+        <div class="arch-box green">🤖 AI Module (Python + YOLO)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-section">
+    <h2>Technologies Used</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem;">
+      <div>
+        <div style="font-weight:600; font-size:0.875rem; margin-bottom:0.5rem;">Frontend</div>
+        <ul class="info-list" style="list-style:none;">
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• HTML5 (Semantic)</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• CSS3 (Vanilla)</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• JavaScript (ES6)</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Leaflet.js (Maps)</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Geolocation API</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-weight:600; font-size:0.875rem; margin-bottom:0.5rem;">Backend</div>
+        <ul class="info-list" style="list-style:none;">
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Python 3.x</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Flask Framework</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• REST API Design</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Werkzeug (file upload)</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-weight:600; font-size:0.875rem; margin-bottom:0.5rem;">Database</div>
+        <ul class="info-list" style="list-style:none;">
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• MySQL</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Parameterized SQL queries</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• JSON demo fallback</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-weight:600; font-size:0.875rem; margin-bottom:0.5rem;">AI / Integration</div>
+        <ul class="info-list" style="list-style:none;">
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Python</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• OpenCV (planned)</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• YOLO (planned)</li>
+          <li style="display:flex;gap:0.4rem;align-items:flex-start;">• Integration stub ready</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-section">
+    <h2>API Endpoints</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>POST</code></td><td><code>/api/submit_complaint</code></td><td>Submit a new complaint</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/complaints</code></td><td>List all complaints (with filters)</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/complaint/&lt;id&gt;</code></td><td>Get single complaint details</td></tr>
+          <tr><td><code>PUT</code></td><td><code>/api/complaint/&lt;id&gt;/status</code></td><td>Update complaint status</td></tr>
+          <tr><td><code>POST</code></td><td><code>/api/assign</code></td><td>Assign a worker to a complaint</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/dashboard</code></td><td>Dashboard summary statistics</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/workers</code></td><td>List all workers</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="about-section">
+    <h2>Complaint Status Workflow</h2>
+    <div style="background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:1.25rem;">
+      <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap; font-size:0.875rem;">
+        <span class="badge badge-reported">Reported</span>
+        <span style="color:var(--text-muted);">→</span>
+        <span class="badge badge-verified">Verified</span>
+        <span style="color:var(--text-muted);">→</span>
+        <span class="badge badge-assigned">Assigned</span>
+        <span style="color:var(--text-muted);">→</span>
+        <span class="badge badge-inprogress">In Progress</span>
+        <span style="color:var(--text-muted);">→</span>
+        <span class="badge badge-cleaned">Cleaned</span>
+        <span style="color:var(--text-muted);">→</span>
+        <span class="badge badge-closed">Closed</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-section">
+    <h2>Database Schema (Summary)</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Table</th><th>Key Fields</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>users</code></td><td>user_id, name, mobile, role</td><td>Citizen &amp; officer accounts</td></tr>
+          <tr><td><code>complaints</code></td><td>complaint_id, category, status, latitude, longitude</td><td>Core complaint records</td></tr>
+          <tr><td><code>workers</code></td><td>worker_id, name, assigned_area, availability</td><td>Field worker roster</td></tr>
+          <tr><td><code>roads</code></td><td>road_id, road_name, area, coordinates</td><td>Known roads &amp; hotspots</td></tr>
+          <tr><td><code>status_history</code></td><td>complaint_id, old_status, new_status</td><td>Audit trail of status changes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="about-section">
+    <h2>Demo Login Credentials</h2>
+    <div style="background:var(--bg-section); border:1px solid var(--border); border-radius:var(--radius-md); padding:1rem; font-size:0.875rem;">
+      <p style="margin-bottom:0.25rem;"><strong>Username:</strong> <code>officer</code></p>
+      <p style="margin-bottom:0.5rem;"><strong>Password:</strong> <code>demo123</code></p>
+      <p style="color:var(--text-muted); font-size:0.8rem;">
+        These are demo credentials for the officer dashboard. Change them before any real deployment.
+      </p>
+    </div>
+  </div>
+
+</div><!-- .about-layout -->
+{% endblock %}

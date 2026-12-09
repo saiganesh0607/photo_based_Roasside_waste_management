@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RoadSafe — Roadside Waste Management System{% endblock %}</title>
+  <meta name="description" content="{% block description %}RoadSafe helps citizens report roadside waste and potholes so municipal officers can act quickly and keep roads clean.{% endblock %}">
+
+  <!-- Leaflet.js CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+
+  <!-- Shared CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────── -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-inner">
+    <a href="{{ url_for('index') }}" class="navbar-brand" aria-label="RoadSafe Home">
+      <span class="brand-icon" aria-hidden="true">🛣️</span>
+      RoadSafe
+    </a>
+
+    <button class="navbar-toggle" id="navToggle" aria-controls="navLinks"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6"  x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
+    <ul class="navbar-links" id="navLinks" role="list">
+      <li><a href="{{ url_for('index') }}"
+             class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+      <li><a href="{{ url_for('report') }}"
+             class="{% if request.endpoint == 'report' %}active{% endif %}">Report Waste</a></li>
+      <li><a href="{{ url_for('track') }}"
+             class="{% if request.endpoint == 'track' %}active{% endif %}">Track Complaint</a></li>
+      <li><a href="{{ url_for('about') }}"
+             class="{% if request.endpoint == 'about' %}active{% endif %}">About</a></li>
+      <li>
+        {% if session.get('officer_logged_in') %}
+          <a href="{{ url_for('officer_dashboard') }}" class="nav-btn">Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-btn">Officer Login</a>
+        {% endif %}
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Flash Messages ──────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container" style="padding-top:1rem; padding-bottom:0;">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" role="alert">
+          {% if category == 'success' %}✓{% elif category == 'error' %}✗{% else %}ℹ{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Page Content ────────────────────────────────────── -->
+<main id="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────── -->
+<footer class="footer">
+  <p>
+    RoadSafe — Roadside Waste Management System &nbsp;|&nbsp;
+    College Project Demo &nbsp;|&nbsp;
+    <a href="{{ url_for('about') }}">About this project</a>
+  </p>
+</footer>
+
+<!-- ── Toast Container ────────────────────────────────── -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ── Leaflet.js ──────────────────────────────────────── -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<!-- ── Shared JS ──────────────────────────────────────── -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+<script>
+  // Navbar hamburger toggle
+  const toggle = document.getElementById('navToggle');
+  const links  = document.getElementById('navLinks');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const open = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+  }
+</script>
+</body>
+</html>
